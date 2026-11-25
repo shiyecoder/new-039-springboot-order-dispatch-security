@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.daijia.mapper.DriveOrderMapper">
+
+    <!-- 订单列表：一条 SQL 取订单 + 客户 + 司机，避免 N+1 -->
+    <select id="selectOrderPage" resultType="java.util.LinkedHashMap">
+        SELECT o.id, o.order_no AS orderNo, o.start_address AS startAddress,
+               o.end_address AS endAddress, o.car_type AS carType, o.car_image AS carImage,
+               o.distance, o.duration, o.amount, o.status, o.dispatch_type AS dispatchType,
+               o.start_time AS startTime, o.finish_time AS finishTime,
+               o.create_time AS createTime, o.cancel_reason AS cancelReason,
+               c.real_name AS customerName, c.phone AS customerPhone,
+               d.name AS driverName, d.phone AS driverPhone, d.rating AS driverRating,
+               d.avatar AS driverAvatar,
+               (SELECT COUNT(1) FROM safety_event e WHERE e.order_id = o.id) AS eventCount
+        FROM drive_order o
+        LEFT JOIN sys_user c ON c.id = o.customer_id
+        LEFT JOIN driver d ON d.id = o.driver_id
+        WHERE o.deleted = 0
+        <if test="q.keyword != null and q.keyword != ''">
+            AND (o.order_no LIKE CONCAT('%', #{q.keyword}, '%')
+                 OR o.start_address LIKE CONCAT('%', #{q.keyword}, '%')
+                 OR o.end_address LIKE CONCAT('%', #{q.keyword}, '%')
+                 OR c.phone LIKE CONCAT('%', #{q.keyword}, '%'))
+        </if>
+        <!-- status 传 Integer 0 时 OGNL 的 0 != '' 会判成相等，这里只判 null -->
+        <if test="q.status != null">
+            AND o.status = #{q.status}
+        </if>
+        <if test="q.carType != null and q.carType != ''">
+            AND o.car_type = #{q.carType}
+        </if>
+        <if test="q.driverId != null">
+            AND o.driver_id = #{q.driverId}
+        </if>
+        <if test="q.customerId != null">
+            AND o.customer_id = #{q.customerId}
+        </if>
+        <if test="q.startDate != null and q.startDate != ''">
+            AND o.create_time &gt;= CONCAT(#{q.startDate}, ' 00:00:00')
+        </if>
+        <if test="q.endDate != null and q.endDate != ''">
+            AND o.create_time &lt;= CONCAT(#{q.endDate}, ' 23:59:59')
+        </if>
+        ORDER BY o.create_time DESC
+    </select>
+
+    <!-- 订单详情：多取分享令牌与轨迹数，供详情页与抽屉使用 -->
+    <select id="selectOrderDetail" resultType="java.util.LinkedHashMap">
+        SELECT o.id, o.order_no AS orderNo, o.customer_id AS customerId, o.driver_id AS driverId,
+               o.start_address AS startAddress, o.end_address AS endAddress,
+               o.car_type AS carType, o.car_image AS carImage,
+               o.distance, o.duration, o.amount, o.verify_code AS verifyCode, o.status,
+               o.dispatch_type AS dispatchType, o.dispatch_note AS dispatchNote,
+               o.start_lng AS startLng, o.start_lat AS startLat,
+               o.end_lng AS endLng, o.end_lat AS endLat,
+               o.start_time AS startTime, o.finish_time AS finishTime,
+               o.cancel_reason AS cancelReason, o.create_time AS createTime,
+               c.real_name AS customerName, c.phone AS customerPhone,
+               d.name AS driverName, d.phone AS driverPhone, d.rating AS driverRating,
+               d.avatar AS driverAvatar, d.license_no AS driverLicense,
+               s.share_token AS shareToken, s.contact_name AS contactName,
+               s.contact_phone AS contactPhone, s.expire_time AS shareExpire,
+               s.last_location AS lastLocation,
+               (SELECT COUNT(1) FROM trip_track t WHERE t.order_id = o.id) AS trackCount,
+               (SELECT COUNT(1) FROM safety_event e WHERE e.order_id = o.id AND e.status = 0) AS pendingEvent,
+               (SELECT r.rating FROM order_review r WHERE r.order_id = o.id LIMIT 1) AS reviewRating,
+               (SELECT r.content FROM order_review r WHERE r.order_id = o.id LIMIT 1) AS reviewContent
+        FROM drive_order o
+        LEFT JOIN sys_user c ON c.id = o.customer_id
+        LEFT JOIN driver d ON d.id = o.driver_id
+        LEFT JOIN trip_share s ON s.order_id = o.id
+        WHERE o.id = #{id} AND o.deleted = 0
+        LIMIT 1
+    </select>
+
+</mapper>

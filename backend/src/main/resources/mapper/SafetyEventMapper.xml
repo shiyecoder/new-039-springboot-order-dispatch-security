@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.daijia.mapper.SafetyEventMapper">
+
+    <select id="selectEventPage" resultType="java.util.LinkedHashMap">
+        SELECT e.id, e.event_no AS eventNo, e.order_id AS orderId, o.order_no AS orderNo,
+               e.type, e.description, e.status, e.result, e.create_time AS createTime,
+               e.handle_time AS handleTime, d.name AS driverName, u.real_name AS handlerName
+        FROM safety_event e
+        LEFT JOIN drive_order o ON o.id = e.order_id
+        LEFT JOIN driver d ON d.id = o.driver_id
+        LEFT JOIN sys_user u ON u.id = e.handler_id
+        WHERE 1 = 1
+        <if test="q.type != null and q.type != ''">
+            AND e.type = #{q.type}
+        </if>
+        <if test="q.status != null and q.status != ''">
+            AND e.status = #{q.status}
+        </if>
+        <if test="q.keyword != null and q.keyword != ''">
+            AND (e.event_no LIKE CONCAT('%', #{q.keyword}, '%')
+                 OR o.order_no LIKE CONCAT('%', #{q.keyword}, '%')
+                 OR d.name LIKE CONCAT('%', #{q.keyword}, '%'))
+        </if>
+        ORDER BY e.status ASC, e.create_time DESC
+    </select>
+
+    <select id="selectEventDetail" resultType="java.util.LinkedHashMap">
+        SELECT e.*, o.order_no AS orderNo, o.start_address AS startAddress,
+               o.end_address AS endAddress, o.status AS orderStatus,
+               d.name AS driverName, d.phone AS driverPhone,
+               u.real_name AS handlerName
+        FROM safety_event e
+        LEFT JOIN drive_order o ON o.id = e.order_id
+        LEFT JOIN driver d ON d.id = o.driver_id
+        LEFT JOIN sys_user u ON u.id = e.handler_id
+        WHERE e.id = #{id}
+    </select>
+
+</mapper>

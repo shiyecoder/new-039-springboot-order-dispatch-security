@@ -1,0 +1,124 @@
+/* 设计系统变量 —— 与 design/design-system.md 一一对应 */
+:root {
+  --c-primary: #2f6bff;
+  --c-primary-dark: #1e4fd6;
+  --c-primary-soft: #eaf1ff;
+  --c-night: #131b2e;
+  --c-night-panel: #1c2740;
+  --c-night-line: rgba(255, 255, 255, 0.1);
+  --c-success: #17b26a;
+  --c-warning: #f5a524;
+  --c-danger: #e5484d;
+  --c-info: #3aa0ff;
+  --c-text-1: #1b2436;
+  --c-text-2: #4a5568;
+  --c-text-3: #8a94a6;
+  --c-border: #e3e7ed;
+  --c-fill: #f5f7fa;
+  --sh1: 0 1px 2px rgba(19, 27, 46, 0.06);
+  --sh2: 0 6px 20px rgba(19, 27, 46, 0.1);
+  --sh3: 0 18px 48px rgba(19, 27, 46, 0.18);
+}
+
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; }
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", "Source Han Sans SC", system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--c-text-1);
+  background: var(--c-fill);
+  -webkit-font-smoothing: antialiased;
+}
+a { text-decoration: none; color: inherit; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* 卡片 */
+.card { background: #fff; border-radius: 10px; box-shadow: var(--sh1); padding: 20px; }
+.card + .card { margin-top: 16px; }
+.card-title {
+  font-size: 16px; font-weight: 600; margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-title .more { margin-left: auto; font-size: 13px; color: var(--c-primary); font-weight: 400; cursor: pointer; }
+.grid { display: grid; gap: 16px; }
+.g4 { grid-template-columns: repeat(4, 1fr); }
+.g3 { grid-template-columns: repeat(3, 1fr); }
+.g2 { grid-template-columns: 1fr 1fr; }
+.g21 { grid-template-columns: 2fr 1fr; }
+@media (max-width: 1280px) {
+  .g4 { grid-template-columns: repeat(2, 1fr); }
+  .g3, .g21 { grid-template-columns: 1fr; }
+}
+
+/* 统计卡：左侧 4px 色条 */
+.stat { position: relative; padding-left: 36px; }
+.stat::before {
+  content: ""; position: absolute; left: 0; top: 20px; bottom: 20px;
+  width: 4px; border-radius: 2px; background: var(--c-primary);
+}
+.stat.w::before { background: var(--c-warning); }
+.stat.s::before { background: var(--c-success); }
+.stat.d::before { background: var(--c-danger); }
+.stat.i::before { background: var(--c-info); }
+.stat .lb { font-size: 12px; color: var(--c-text-3); }
+.stat .vl { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; margin: 4px 0 2px; }
+.stat .dt { font-size: 12px; color: var(--c-success); }
+.stat .dt.down { color: var(--c-danger); }
+
+/* 顶部提示条 */
+.alertbar {
+  height: 40px; border-radius: 8px; background: #fdecec;
+  border-left: 3px solid var(--c-danger); display: flex; align-items: center;
+  gap: 8px; padding: 0 14px; font-size: 13px; color: #a3282c; margin-bottom: 16px;
+}
+
+/* Element Plus 对齐设计系统 */
+.el-button--primary { --el-button-bg-color: var(--c-primary); --el-button-border-color: var(--c-primary); }
+.el-card, .el-table { border-radius: 10px; }
+.el-table th.el-table__cell { background: var(--c-fill) !important; color: var(--c-text-2); font-weight: 600; }
+.el-table td.el-table__cell { color: var(--c-text-2); }
+.el-table--enable-row-hover .el-table__body tr:hover > td.el-table__cell { background: var(--c-primary-soft) !important; }
+.el-tag { border-radius: 11px; }
+.el-input__wrapper, .el-select__wrapper { border-radius: 6px; }
+.el-dialog { border-radius: 16px; }
+.el-dialog__header { border-bottom: 1px solid var(--c-border); padding-bottom: 14px; margin-right: 0; }
+.el-pagination { justify-content: flex-end; margin-top: 16px; }
+
+/* 深色端（司机 / 客户） */
+.dk { background: var(--c-night); color: #eaeef7; min-height: 100%; }
+.dk .panel {
+  background: var(--c-night-panel); border-radius: 16px; padding: 18px;
+  border: 1px solid var(--c-night-line);
+}
+.dk .panel + .panel { margin-top: 14px; }
+.dk .panel h3 { font-size: 15px; font-weight: 600; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+.dk .muted { color: rgba(255, 255, 255, 0.48); font-size: 12.5px; }
+.dk .big { font-size: 30px; font-weight: 700; letter-spacing: -0.5px; }
+.dk .kv {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 9px 0; font-size: 13.5px; border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+}
+.dk .kv:last-child { border-bottom: none; }
+.dk .kv > span:first-child { color: rgba(255, 255, 255, 0.5); }
+.dk .cta {
+  height: 46px; border-radius: 12px; background: var(--c-primary); color: #fff;
+  font-size: 15px; font-weight: 600; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.dk .cta.ghost { background: rgba(255, 255, 255, 0.07); border: 1px solid var(--c-night-line); }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 12px; font-size: 12px; }
+.p-ok { background: rgba(23, 178, 106, 0.16); color: #4ade9e; }
+.p-warn { background: rgba(245, 165, 36, 0.16); color: #fbbf5c; }
+.p-bad { background: rgba(229, 72, 77, 0.16); color: #ff8a8d; }
+.p-info { background: rgba(58, 160, 255, 0.16); color: #7cc4ff; }
+.dotp { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: block; }
+
+/* 地图占位（真实经纬度以轨迹点绘制折线） */
+.mapbox {
+  height: 200px; border-radius: 16px; overflow: hidden; position: relative;
+  background: radial-gradient(circle at 30% 30%, rgba(47, 107, 255, 0.22), transparent 55%),
+              radial-gradient(circle at 75% 70%, rgba(23, 178, 106, 0.16), transparent 50%),
+              linear-gradient(160deg, #16213a, #0f1626);
+  border: 1px solid var(--c-night-line);
+}
+.mapbox svg { position: absolute; inset: 0; width: 100%; height: 100%; }
